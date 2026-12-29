@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7oda Chat</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root{
+      --bg:#080c12; --panel:#101720; --panel2:#151f2a;
+      --border:#24313c; --text:#f1f5f5; --muted:#8997a3;
+      --green:#39e6a3; --green2:#13b981; --danger:#ff657b;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:Cairo,Inter,sans-serif;min-height:100vh}
+    button,input,select{font:inherit}
+    button{cursor:pointer;color:inherit}
+    [hidden]{display:none!important}
+
+    .auth-screen{min-height:100vh;display:grid;place-items:center;position:relative;overflow:hidden;padding:20px;background:radial-gradient(ellipse at 50% 0%,#15382c 0%,#080c12 55%);}
+    .auth-card{width:min(100%,430px);position:relative;z-index:2;padding:38px;background:#101720eF;border:1px solid #ffffff13;border-radius:25px;box-shadow:0 25px 100px #0008;backdrop-filter:blur(20px)}
+    .logo-mark,.mini-logo{background:linear-gradient(135deg,var(--green),#078f78);color:#06231a;font-weight:900;display:grid;place-items:center}
+    .logo-mark{width:65px;height:65px;border-radius:19px;font-size:37px;margin-bottom:18px;box-shadow:0 0 35px #39e6a333}
+    .brand-name{font:800 32px Inter,sans-serif;letter-spacing:-1.5px}
+    .brand-name span,.side-brand span{color:var(--green)}
+    .brand-sub{font-size:12px;color:var(--muted);margin-top:5px}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#080e15;padding:5px;border-radius:12px;margin:30px 0 22px}
+    .auth-tab{background:transparent;border:0;border-radius:9px;padding:11px;color:var(--muted);font-size:13px}
+    .auth-tab.active{background:#20362f;color:var(--green)}
+    .field{display:flex;flex-direction:column;gap:8px;margin-bottom:17px}
+    .field label{font-size:12px;color:#b6c2c8}
+    .field input,.field select{background:#0b121b;border:1px solid var(--border);border-radius:11px;padding:14px;color:var(--text);outline:none;transition:.2s;width:100%;font-size:13px}
+    .field input:focus,.field select:focus{border-color:var(--green);box-shadow:0 0 0 3px #39e6a314}
+    .main-btn{width:100%;border:0;border-radius:11px;padding:14px;background:linear-gradient(100deg,var(--green),#16bd91);color:#062219;font-weight:800;font-size:13px;transition:.2s;display:flex;justify-content:center;gap:12px;align-items:center}
+    .main-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .auth-note{text-align:center;color:var(--muted);font-size:11px;margin-top:19px}
+    .auth-error{color:var(--danger);font-size:12px;text-align:center;margin-top:12px}
+
+    .app-shell{min-height:100vh;display:grid;grid-template-columns:265px 1fr}
+    .sidebar{background:#0d141c;border-right:1px solid var(--border);padding:25px 17px;display:flex;flex-direction:column;min-height:100vh}
+    .side-brand{display:flex;align-items:center;gap:12px;padding:0 8px 30px}
+    .mini-logo{width:43px;height:43px;border-radius:13px;font-size:26px}
+    .side-brand b{font:800 18px Inter,sans-serif}
+    .side-brand small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+    .my-account{display:flex;align-items:center;gap:11px;padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:14px;cursor:pointer;margin-bottom:30px}
+    .avatar,.conversation-avatar,.profile-avatar{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#215e4b,#153b37);display:grid;place-items:center;color:var(--green);font-weight:900;overflow:hidden;flex-shrink:0}
+    .avatar img,.conversation-avatar img,.profile-avatar img{width:100%;height:100%;object-fit:cover}
+    .account-info{flex:1;min-width:0}
+    .account-info b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+    .account-info small{font-size:10px;color:var(--muted)}
+    .status-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-left:3px}
+    .side-label{color:#657481;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:0 12px;margin-bottom:10px}
+    .navigation{display:grid;gap:5px;margin-bottom:28px}
+    .nav-item{border:0;background:transparent;color:#9eabb5;text-align:right;padding:13px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;font-size:12px}
+    .nav-item>span:first-child{font-size:19px;width:22px;text-align:center}
+    .nav-item:hover,.nav-item.active{background:#18332b;color:var(--green)}
+    .nav-count{margin-right:auto;background:#203c32;padding:2px 8px;border-radius:20px;font-size:10px}
+    .sidebar-bottom{margin-top:auto;display:grid;gap:14px}
+    .connection-indicator{font-size:10px;color:var(--muted)}
+    .logout-btn{text-align:right;background:#24151c;color:var(--danger);border:1px solid #49232d;padding:12px;border-radius:10px;font-size:12px}
+
+    .main-area{min-width:0;padding:30px 35px}
+    .main-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:30px}
+    .breadcrumb{font:700 9px Inter,sans-serif;color:#687a87;letter-spacing:1.5px}
+    .breadcrumb span{color:var(--green)}
+    .main-header h2{font-size:24px;margin-top:5px}
+    .header-actions{display:flex;gap:9px}
+    .header-btn{padding:10px 15px;border:1px solid var(--border);background:var(--panel);border-radius:10px;font-size:11px}
+    .primary-small{background:var(--green);color:#062219;font-weight:800;border:0}
+    .view-panel{max-width:1100px;margin:auto}
+    .welcome-banner{background:linear-gradient(110deg,#153c30,#122c2a 55%,#14212c);border:1px solid #2a5948;border-radius:20px;padding:32px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative}
+    .eyebrow{color:var(--green);font:700 9px Inter,sans-serif;letter-spacing:1.5px}
+    .welcome-banner h3{font-size:24px;margin:12px 0}
+    .welcome-banner h3 span{color:var(--green)}
+    .welcome-banner p,.section-intro p{font-size:12px;color:#a8bab6}
+    .banner-symbol{font:900 100px Inter,sans-serif;color:#39e6a322;text-shadow:0 0 50px #39e6a333;transform:rotate(-12deg)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;margin:28px 0 18px;gap:15px}
+    .toolbar h3{font-size:15px}
+    .search-input{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);padding:10px 14px;border-radius:10px;width:min(300px,100%);color:var(--muted)}
+    .search-input input{background:none;border:0;outline:0;color:var(--text);width:100%;font-size:11px}
+    .empty-state{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px dashed #2b3a44;border-radius:17px;padding:30px;background:#111a2209}
+    .empty-icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:#16382e;color:var(--green);font-size:27px;margin-bottom:17px}
+    .empty-state h3{font-size:16px;margin-bottom:7px}
+    .empty-state p{font-size:11px;color:var(--muted);margin-bottom:19px}
+    .compact{width:auto;padding:11px 20px}
+    .section-intro{margin:10px 0 25px}
+    .section-intro h3{font-size:24px;margin:8px 0}
+    .wide-search{width:100%;max-width:550px;margin-bottom:22px}
+    .data-list{display:grid;gap:9px;margin-top:15px}
+    .data-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+    .data-row b{font-size:12px}
+    .data-row small{display:block;color:var(--muted);font-size:10px}
+    .data-row button{margin-right:auto;background:#1b382f;color:var(--green);padding:8px 12px;border-radius:8px;font-size:10px;border:0}
+
+    .conversation-screen{height:calc(100vh - 60px);border:1px solid var(--border);border-radius:18px;background:#0d151e;display:flex;flex-direction:column;overflow:hidden}
+    .conversation-header{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--border)}
+    .back-btn{background:transparent;color:var(--green);font-size:22px;border:0}
+    .conversation-avatar{width:40px;height:40px}
+    .conversation-info{flex:1}
+    .conversation-info b{font-size:13px}
+    .conversation-info small{display:block;font-size:10px;color:var(--muted)}
+    .message-area{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+    .conversation-empty{margin:auto;color:var(--muted);font-size:12px}
+    .chat-bubble{max-width:75%;padding:11px 14px;border-radius:14px;background:#17242e;font-size:12px;align-self:flex-start;overflow-wrap:anywhere}
+    .chat-bubble.mine{align-self:flex-end;background:#174a39}
+    .chat-bubble img{max-width:100%;border-radius:9px;display:block;margin-bottom:6px}
+    .chat-meta{font-size:9px;color:#9aaea6;display:flex;justify-content:space-between;gap:8px;margin-top:5px}
+    .receipt-ticks{color:var(--green);font-weight:700}
+    .composer{display:flex;align-items:center;gap:10px;padding:13px;border-top:1px solid var(--border)}
+    .composer>input{flex:1;min-width:0;background:#17222c;border:1px solid var(--border);border-radius:12px;padding:13px;color:var(--text);outline:0;font-size:12px}
+    .attachment-btn,.record-btn{color:var(--green);font-size:21px;cursor:pointer;background:transparent;border:0;padding:5px}
+    .send-button{width:42px;height:42px;border:0;border-radius:12px;background:var(--green);color:#062219;font-size:19px}
+
+    .modal-overlay{display:none;position:fixed;inset:0;z-index:20;background:#000b;place-items:center;padding:20px;backdrop-filter:blur(7px)}
+    .modal-overlay.show{display:grid}
+    .modal-card{width:min(100%,440px);background:#111b25;border:1px solid var(--border);border-radius:20px;padding:27px;position:relative;max-height:88vh;overflow:auto}
+    .modal-card h3{font-size:19px;margin:8px 0 20px}
+    .close-modal{position:absolute;left:17px;top:13px;background:none;color:var(--muted);font-size:24px;border:0}
+    .profile-avatar{width:75px;height:75px;border-radius:22px;margin:0 auto 12px;font-size:30px}
+    .upload-label{display:block;text-align:center;color:var(--green);font-size:11px;margin-bottom:20px;cursor:pointer}
+    .toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#17392d;color:var(--green);border:1px solid #28634d;padding:12px 20px;border-radius:12px;font-size:12px;z-index:40;transition:.3s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+  </style>
+</head>
+<body>
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="logo-mark">7</div>
+      <div class="brand-name">7oda <span>Chat</span></div>
+      <p class="brand-sub">Your conversations. Your world.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" type="button">تسجيل الدخول</button>
+        <button class="auth-tab" id="signupTab" type="button">إنشاء حساب</button>
+      </div>
+      <form id="authForm">
+        <div class="field" id="usernameField" hidden>
+          <label>اسم المستخدم</label>
+          <input id="username" placeholder="مثال: hoda_99" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label id="identifierLabel">البريد الإلكتروني أو اسم المستخدم</label>
+          <input id="email" type="text" placeholder="name@example.com أو username" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <input id="password" type="password" placeholder="••••••••" required minlength="6" autocomplete="current-password" />
+        </div>
+        <button class="main-btn" type="submit" id="authSubmit">دخول إلى حسابك <span>→</span></button>
+      </form>
+      <p class="auth-note" id="authNote">بتسجيل الدخول أنت ترحب بعالم 7oda Chat.</p>
+      <div class="auth-error" id="authError"></div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="mini-logo">7</div>
+        <div><b>7oda <span>Chat</span></b><small>Connect your world</small></div>
+      </div>
+      <div class="my-account" id="openProfile">
+        <div class="avatar" id="sideAvatar">7</div>
+        <div class="account-info">
+          <b id="sideName">My Account</b>
+          <small><i class="status-dot"></i> حسابي</small>
+        </div>
+        <span class="settings-icon">⚙</span>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="navigation">
+        <button class="nav-item active" data-view="chats" type="button"><span>▤</span> المحادثات <span class="nav-count" id="chatCount">0</span></button>
+        <button class="nav-item" data-view="groups" type="button"><span>◉</span> المجموعات</button>
+        <button class="nav-item" data-view="contacts" type="button"><span>♧</span> المستخدمون</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-indicator"><span></span> جاهز للاتصال</div>
+        <button class="logout-btn" id="logoutBtn" type="button">↪ تسجيل الخروج</button>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="main-header">
+        <div>
+          <div class="breadcrumb">WORKSPACE / <span id="pageLabel">CHATS</span></div>
+          <h2 id="pageTitle">المحادثات</h2>
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" id="newGroupBtn" type="button">＋ مجموعة</button>
+          <button class="header-btn primary-small" id="newChatBtn" type="button">＋ محادثة</button>
+        </div>
+      </header>
+
+      <section class="view-panel" id="chatsView">
+        <div class="welcome-banner">
+          <div><span class="eyebrow">WELCOME TO YOUR SPACE</span><h3>كل محادثاتك، <span>في مكان واحد.</span></h3></div>
+          <div class="banner-symbol">7</div>
+        </div>
+        <div class="toolbar"><h3>كل المحادثات</h3><div class="search-input"><span>⌕</span><input id="chatSearch" placeholder="ابحث في محادثاتك..." /></div></div>
+        <div class="empty-state" id="chatsEmpty">
+          <div class="empty-icon">▤</div><h3>لسه مفيش محادثات</h3>
+          <button class="main-btn compact" id="emptyNewChat" type="button">ابدأ محادثة جديدة</button>
+        </div>
+        <div class="data-list" id="chatList"></div>
+      </section>
+
+      <section class="view-panel" id="groupsView" hidden>
+        <div class="section-intro"><h3>المجموعات</h3></div>
+        <div class="empty-state">
+          <div class="empty-icon">◉</div><h3>مفيش مجموعات لسه</h3>
+          <button class="main-btn compact" id="emptyNewGroup" type="button">＋ إنشاء مجموعة</button>
+        </div>
+        <div class="data-list" id="groupList"></div>
+      </section>
+
+      <section class="view-panel" id="contactsView" hidden>
+        <div class="section-intro"><h3>المستخدمون</h3></div>
+        <div class="search-input wide-search"><span>⌕</span><input id="userSearch" placeholder="ابحث بالاسم أو username..." /></div>
+        <div class="data-list" id="userResults"></div>
+      </section>
+
+      <section class="conversation-screen" id="conversationScreen" hidden>
+        <header class="conversation-header">
+          <button class="back-btn" id="backBtn" type="button">←</button>
+          <div class="conversation-avatar" id="conversationAvatar">7</div>
+          <div class="conversation-info"><b id="conversationName">محادثة</b></div>
+        </header>
+        <div class="message-area" id="messageArea"><div class="conversation-empty">ابدأ المحادثة برسالتك الأولى ✨</div></div>
+        <form class="composer" id="messageForm">
+          <input id="messageInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+          <button class="send-button" type="submit">➤</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as fbSignOut, onAuthStateChanged, updateProfile as fbUpdateAuthProfile } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, getDocs, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC2fBA8vNOcqisQG8faPwvNVes53bkZNLQ",
+      authDomain: "promise-b29c5.firebaseapp.com",
+      projectId: "promise-b29c5",
+      storageBucket: "promise-b29c5.firebasestorage.app",
+      messagingSenderId: "704699301280",
+      appId: "1:704699301280:web:bcdb4d668146518f1478c5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = id => document.getElementById(id);
+
+    let authMode = "login";
+    let currentView = "chats";
+    let currentUser = null;
+    let currentConversation = null;
+    let unsubChats = null;
+    let unsubGroups = null;
+    let unsubMessages = null;
+
+    const normalizeUsername = u => String(u || "").trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const date = typeof ts?.toDate === "function" ? ts.toDate() : new Date(ts);
+      return date.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function notify(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    window.WAVE_FIREBASE = {
+      async signUp(email, password, username) {
+        const cleanUsername = normalizeUsername(username);
+        const usernameDocRef = doc(db, "usernames", cleanUsername);
+        const existing = await getDoc(usernameDocRef);
+        if (existing.exists()) throw new Error("اسم المستخدم مستخدم بالفعل.");
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+        await setDoc(usernameDocRef, { uid, email });
+        await setDoc(doc(db, "users", uid), { uid, email, username: cleanUsername, displayName: cleanUsername, createdAt: serverTimestamp() });
+        await fbUpdateAuthProfile(cred.user, { displayName: cleanUsername });
+        return { user: { uid, email, username: cleanUsername, displayName: cleanUsername } };
+      },
+
+      async signIn(identifier, password) {
+        let emailToUse = identifier.trim();
+        if (!emailToUse.includes("@")) {
+          const uSnap = await getDoc(doc(db, "usernames", normalizeUsername(emailToUse)));
+          if (!uSnap.exists()) throw new Error("اسم المستخدم غير موجود.");
+          emailToUse = uSnap.data().email;
+        }
+        return await signInWithEmailAndPassword(auth, emailToUse, password);
+      },
+
+      async signOut() {
+        [unsubChats, unsubGroups, unsubMessages].forEach(fn => typeof fn === "function" && fn());
+        await fbSignOut(auth);
+      },
+
+      async getProfile(uid) {
+        const snap = await getDoc(doc(db, "users", uid));
+        return snap.exists() ? snap.data() : { uid };
+      },
+
+      async searchUsers(searchTerm) {
+        const qLower = searchTerm.trim().toLowerCase();
+        const snap = await getDocs(collection(db, "users"));
+        return snap.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u =>
+          (u.displayName || "").toLowerCase().includes(qLower) || (u.username || "").toLowerCase().includes(qLower)
+        );
+      },
+
+      async createPrivateChat(otherUid) {
+        const myUid = auth.currentUser.uid;
+        const chatId = [myUid, otherUid].sort().join("_");
+        const chatRef = doc(db, "chats", chatId);
+        const snap = await getDoc(chatRef);
+        if (!snap.exists()) {
+          await setDoc(chatRef, { id: chatId, type: "private", members: [myUid, otherUid], lastMessage: "", updatedAt: serverTimestamp() });
+        }
+        const other = await this.getProfile(otherUid);
+        return { id: chatId, type: "private", otherUid, name: other.displayName || other.username };
+      },
+
+      subscribeChats(uid, callback) {
+        if (unsubChats) unsubChats();
+        const q = query(collection(db, "chats"), where("members", "array-contains", uid));
+        unsubChats = onSnapshot(q, async snap => {
+          const items = [];
+          for (const d of snap.docs) {
+            const data = d.data();
+            if (data.type === "group") continue;
+            const otherUid = data.members.find(id => id !== uid);
+            const other = otherUid ? await this.getProfile(otherUid) : { displayName: "محادثة" };
+            items.push({ id: d.id, type: "private", otherUid, name: other.displayName, lastMessage: data.lastMessage || "", updatedAt: data.updatedAt?.toMillis?.() || 0 });
+          }
+          callback(items.sort((a, b) => b.updatedAt - a.updatedAt));
+        });
+        return unsubChats;
+      },
+
+      subscribeGroups(uid, callback) {
+        if (unsubGroups) unsubGroups();
+        const q = query(collection(db, "groups"), where("members", "array-contains", uid));
+        unsubGroups = onSnapshot(q, snap => {
+          const items = snap.docs.map(d => ({ id: d.id, type: "group", name: d.data().name, memberCount: (d.data().members || []).length }));
+          callback(items);
+        });
+        return unsubGroups;
+      },
+
+      subscribeMessages(chatId, callback, isGroup = false) {
+        if (unsubMessages) unsubMessages();
+        const parentCol = isGroup ? "groups" : "chats";
+        const q = query(collection(db, parentCol, chatId, "messages"), orderBy("createdAt", "asc"));
+        unsubMessages = onSnapshot(q, snap => {
+          const messages = snap.docs.map(d => ({ id: d.id, ...d.data(), time: formatTime(d.data().createdAt) }));
+          callback(messages);
+        });
+        return unsubMessages;
+      },
+
+      async sendMessage({ chatId, senderId, text, isGroup = false }) {
+        const parentCol = isGroup ? "groups" : "chats";
+        await addDoc(collection(db, parentCol, chatId, "messages"), { senderId, type: "text", text, createdAt: serverTimestamp() });
+        await updateDoc(doc(db, parentCol, chatId), { lastMessage: text, updatedAt: serverTimestamp() });
+      }
+    };
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === "signup";
+      $("loginTab").classList.toggle("active", !signup);
+      $("signupTab").classList.toggle("active", signup);
+      $("usernameField").hidden = !signup;
+      $("username").required = signup;
+    }
+
+    $("loginTab").onclick = () => setAuthMode("login");
+    $("signupTab").onclick = () => setAuthMode("signup");
+
+    $("authForm").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const res = authMode === "signup"
+          ? await window.WAVE_FIREBASE.signUp($("email").value, $("password").value, $("username").value)
+          : await window.WAVE_FIREBASE.signIn($("email").value, $("password").value);
+        currentUser = res.user || res;
+        $("authScreen").hidden = true;
+        $("appShell").hidden = false;
+      } catch (err) {
+        $("authError").textContent = err.message;
+      }
+    };
+
+    function showView(view) {
+      currentView = view;
+      ["chats", "groups", "contacts"].forEach(name => $(name + "View").hidden = name !== view);
+      $("conversationScreen").hidden = true;
+    }
+
+    document.querySelectorAll(".nav-item[data-view]").forEach(btn => btn.onclick = () => showView(btn.dataset.view));
+
+    $("newChatBtn").onclick = () => showView("contacts");
+    $("emptyNewChat").onclick = () => showView("contacts");
+
+    function openConversation(chat) {
+      currentConversation = chat;
+      $("chatsView").hidden = true;
+      $("contactsView").hidden = true;
+      $("conversationScreen").hidden = false;
+      $("conversationName").textContent = chat.name;
+      window.WAVE_FIREBASE.subscribeMessages(chat.id, renderMessages, chat.type === "group");
+    }
+
+    function renderMessages(messages) {
+      const area = $("messageArea");
+      area.innerHTML = messages.length ? "" : '<div class="conversation-empty">ابدأ المحادثة برسالتك الأولى ✨</div>';
+      messages.forEach(msg => {
+        const bub = document.createElement("div");
+        bub.className = "chat-bubble " + (msg.senderId === currentUser?.uid ? "mine" : "");
+        bub.textContent = msg.text;
+        const meta = document.createElement("div");
+        meta.className = "chat-meta";
+        meta.textContent = msg.time || "";
+        bub.appendChild(meta);
+        area.appendChild(bub);
+      });
+      area.scrollTop = area.scrollHeight;
+    }
+
+    $("messageForm").onsubmit = async e => {
+      e.preventDefault();
+      const input = $("messageInput");
+      if (!input.value.trim() || !currentConversation) return;
+      await window.WAVE_FIREBASE.sendMessage({ chatId: currentConversation.id, senderId: currentUser.uid, text: input.value, isGroup: currentConversation.type === "group" });
+      input.value = "";
+    };
+
+    $("backBtn").onclick = () => { $("conversationScreen").hidden = true; showView(currentView); };
+
+    $("userSearch").oninput = async e => {
+      const val = e.target.value.trim();
+      const res = $("userResults");
+      res.innerHTML = "";
+      if (!val) return;
+      const users = await window.WAVE_FIREBASE.searchUsers(val);
+      users.forEach(u => {
+        if (u.uid === currentUser.uid) return;
+        const row = document.createElement("div");
+        row.className = "data-row";
+        const info = document.createElement("div");
+        const b = document.createElement("b");
+        b.textContent = u.displayName;
+        const sm = document.createElement("small");
+        sm.textContent = "@" + u.username;
+        info.append(b, sm);
+        const btn = document.createElement("button");
+        btn.textContent = "مراسلة";
+        btn.onclick = async () => {
+          const chat = await window.WAVE_FIREBASE.createPrivateChat(u.uid);
+          openConversation(chat);
+        };
+        row.append(info, btn);
+        res.appendChild(row);
+      });
+    };
+
+    $("logoutBtn").onclick = async () => {
+      await window.WAVE_FIREBASE.signOut();
+      currentUser = null;
+      $("appShell").hidden = true;
+      $("authScreen").hidden = false;
+    };
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        currentUser = user;
+        $("authScreen").hidden = true;
+        $("appShell").hidden = false;
+        window.WAVE_FIREBASE.subscribeChats(user.uid, list => {
+          $("chatList").innerHTML = "";
+          $("chatCount").textContent = list.length;
+          $("chatsEmpty").hidden = list.length > 0;
+          list.forEach(c => {
+            const row = document.createElement("div");
+            row.className = "data-row";
+            const av = document.createElement("div");
+            av.className = "avatar";
+            av.textContent = "7";
+            const info = document.createElement("div");
+            const b = document.createElement("b");
+            b.textContent = c.name;
+            const sm = document.createElement("small");
+            sm.textContent = c.lastMessage || "ابدأ المحادثة";
+            info.append(b, sm);
+            const btn = document.createElement("button");
+            btn.textContent = "فتح";
+            btn.onclick = () => openConversation(c);
+            row.append(av, info, btn);
+            $("chatList").appendChild(row);
+          });
+        });
+      }
+    });
+
+  </script>
+</body>
+</html>
